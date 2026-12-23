@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Викторина: планеты Солнечной системы</title>
+<style>
+:root{--bg:#0d1033;--panel:#1a1f4b;--card:#232a5e;--accent:#ffd166;--good:#4ade80;--bad:#f87171;--text:#f2f3fb;--muted:#aab0d6;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PT Sans",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.5}
+.stars{position:fixed;inset:0;z-index:0;background:
+ radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent 60%),
+ radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent 60%),
+ radial-gradient(2px 2px at 42% 78%,#fff,transparent 60%),
+ radial-gradient(1.5px 1.5px at 88% 62%,#fff,transparent 60%),
+ radial-gradient(1.5px 1.5px at 25% 88%,#fff,transparent 60%),
+ radial-gradient(2px 2px at 62% 38%,#fff,transparent 60%),
+ radial-gradient(1.5px 1.5px at 8% 55%,#fff,transparent 60%),
+ radial-gradient(1.5px 1.5px at 95% 85%,#fff,transparent 60%),
+ radial-gradient(circle at 50% 120%,#2a2f6e,#0d1033 70%)}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:24px 16px 48px}
+.screen{display:none;animation:pop .45s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin-bottom:24px}
+.hero{width:min(420px,90%);margin:0 auto 24px;display:block}
+.btn{display:inline-block;border:0;border-radius:14px;padding:14px 30px;font-size:18px;font-weight:700;cursor:pointer;background:var(--accent);color:#3a2b00;transition:transform .15s,box-shadow .15s;font-family:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(255,209,102,.35)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--muted);font-weight:400}
+.center{text-align:center}
+.counter{text-align:center;color:var(--muted);font-size:15px;letter-spacing:.06em;margin:14px 0 10px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.card .art{display:block;margin:0 auto 14px}
+.card h2{font-size:24px;margin-bottom:16px;text-align:center}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--panel);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:10px 0;color:var(--text);font-size:17px;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover{border-color:var(--accent);transform:translateX(4px)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt .letter{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700}
+.opt.correct{border-color:var(--good);background:rgba(74,222,128,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.opt.dim{opacity:.5;cursor:default}
+.locked .opt{cursor:default;pointer-events:none}
+.locked .opt:hover{transform:none}
+.verdict{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;font-size:16px}
+.verdict.show{display:block}
+.verdict.ok{background:rgba(74,222,128,.14);border:1px solid var(--good)}
+.verdict.no{background:rgba(248,113,113,.14);border:1px solid var(--bad)}
+.verdict b{display:block;margin-bottom:4px}
+.next{display:none;margin:18px auto 0}
+.next.show{display:inline-block}
+.progress{height:8px;border-radius:6px;background:rgba(255,255,255,.12);margin:20px 0 4px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .4s}
+.ring{width:180px;height:180px;margin:8px auto}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+.ring .track{stroke:rgba(255,255,255,.12)}
+.ring .val{stroke:var(--accent);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s ease}
+.score-big{font-size:52px;font-weight:700;color:var(--accent);text-align:center}
+.verdict-final{text-align:center;font-size:20px;margin:10px 0 22px}
+.src{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+.src a{color:var(--muted)}
+.screen{position:relative}
+.exit{position:absolute;top:8px;right:0;width:44px;height:44px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;transition:.2s}
+.exit:hover{border-color:#c0392b;color:#c0392b;background:rgba(192,57,43,.08)}
+.exit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* --- Планетапад --- */
+.padcard{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.padhud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:18px}
+.padhud .pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.padhud .lives{font-size:18px;letter-spacing:3px;color:#ff5a6a}
+.padhud .lives .off{opacity:.22;filter:grayscale(1)}
+.padhud .t{font-variant-numeric:tabular-nums;color:var(--accent)}
+.padwrap{position:relative;border-radius:14px;overflow:hidden}
+#padcv{display:block;width:100%;height:auto;touch-action:none;background:#0b0e2e}
+.padover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(13,16,51,.9);text-align:center;padding:16px}
+.padover.show{display:flex}
+.padover h3{font-size:26px;color:var(--accent)}
+.padover .big{font-size:44px;font-weight:700;color:var(--text)}
+.padbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.padhint{color:var(--muted);font-size:14px;text-align:center;margin-top:10px}
+.padlegend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:8px}
+.padlegend span{display:inline-flex;align-items:center;gap:6px}
+.padlegend i{width:13px;height:13px;border-radius:50%;display:inline-block}
+.record-line{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:15px;margin-top:16px}
+.record-line .val{color:var(--accent);font-weight:700}
+.padbest{color:var(--accent);font-weight:700;min-height:20px;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+
+<section id="intro" class="screen on">
+  <h1>Планеты Солнечной системы</h1>
+  <p class="sub">Викторина для учеников 10–13 лет: 20 вопросов, в каждом два варианта и один верный.</p>
+  <svg class="hero" viewBox="0 0 420 200" role="img" aria-label="Солнце, Венера и Сатурн">
+    <circle cx="60" cy="100" r="38" fill="#ffb703"/><circle cx="60" cy="100" r="38" fill="url(#g1)"/>
+    <defs><radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f0932b"/></radialGradient>
+    <radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd7a1"/><stop offset="1" stop-color="#d8842f"/></radialGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7c88a"/><stop offset="1" stop-color="#b98d4f"/></linearGradient></defs>
+    <circle cx="190" cy="110" r="26" fill="url(#g2)"/>
+    <ellipse cx="330" cy="100" rx="40" ry="14" fill="none" stroke="#e0c184" stroke-width="3" transform="rotate(-18 330 100)"/>
+    <circle cx="330" cy="100" r="28" fill="url(#g3)"/>
+    <ellipse cx="330" cy="100" rx="40" ry="14" fill="none" stroke="#e0c184" stroke-width="3" transform="rotate(-18 330 100)" stroke-dasharray="90 60"/>
+  </svg>
+  <p class="center"><button class="btn" id="start">Начать викторину</button></p>
+  <p class="center" style="margin-top:12px"><button class="btn ghost" id="playpad">Игра «Планетапад»</button></p>
+  <p class="record-line" id="padrecord">🏆 Рекорд «Планетапада»: <span class="val" id="padrecordval">—</span></p>
+</section>
+
+<section id="quiz" class="screen">
+  <button class="exit" id="exit" aria-label="Выйти в главное меню" title="Выйти в главное меню"><span aria-hidden="true">×</span></button>
+  <p class="counter" id="counter"></p>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="card" id="card">
+    <div id="art"></div>
+    <h2 id="qtext"></h2>
+    <div id="opts"></div>
+    <div class="verdict" id="verdict"></div>
+    <p class="center"><button class="btn next" id="next">Дальше</button></p>
+  </div>
+</section>
+
+<section id="final" class="screen">
+  <h1>Ваш результат</h1>
+  <svg class="ring" viewBox="0 0 180 180" aria-hidden="true">
+    <circle class="track" cx="90" cy="90" r="72"/>
+    <circle class="val" id="ringval" cx="90" cy="90" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
+  </svg>
+  <p class="score-big"><span id="score">0</span> из 20</p>
+  <p class="verdict-final" id="finalmsg"></p>
+  <p class="center"><button class="btn" id="again">Пройти ещё раз</button></p>
+</section>
+
+<footer class="src">Факты: <a href="https://science.nasa.gov/venus/venus-facts/">NASA Venus Facts</a> ·
+<a href="https://science.nasa.gov/mission/cassini/faq/">NASA Cassini FAQ</a> ·
+<a href="https://science.nasa.gov/solar-system/planets/">NASA Planets</a> ·
+Сайт викторины: <a href="https://victorinacosmos.github.io">victorinacosmos.github.io</a><section id="ppad" class="screen">
+  <button class="exit" id="padexit" aria-label="Выйти в главное меню" title="Выйти в главное меню"><span aria-hidden="true">×</span></button>
+  <h1>Планетапад</h1>
+  <p class="sub">Планеты сыплются с неба — ловите их корзиной, пока не кончилось время!</p>
+  <div class="padcard">
+    <div class="padhud"><span class="pill" id="padscore">🪐 Счёт: 0</span><span class="pill lives" id="padlives" aria-label="Жизни"></span><span class="pill t" id="padtime">⏱ 45</span></div>
+    <div class="padwrap">
+      <canvas id="padcv" width="340" height="430"></canvas>
+      <div class="padover" id="padover">
+        <h3 id="padtitle">Время вышло!</h3>
+        <p class="big" id="padsfinal">0</p>
+        <p id="padmsg" style="color:var(--muted)"></p>
+        <p class="padbest" id="padbest"></p>
+        <div class="padbtns">
+          <button class="btn" id="padagain">Играть ещё</button>
+          <button class="btn ghost" id="padmenu">В главное меню</button>
+        </div>
+      </div>
+    </div>
+    <p class="padlegend"><span><i style="background:#4ade80"></i>планета +1</span><span><i style="background:#ffd166"></i>комета +2</span><span><i style="background:#8d8680"></i>астероид — минус жизнь</span></p>
+    <p class="padhint">Управление: стрелки ← → или A/D, мышью или пальцем по полю. Поймали 3 астероида — игра окончена!</p>
+  </div>
+</section>
+
+</footer>
+</div>
+
+<script>
+const QUESTIONS=[
+ {planet:"Меркурий",art:"merc",q:"Какая планета находится ближе всех к Солнцу?",
+  opts:["Венера","Меркурий"],ok:1,
+  exp:"Ближе всех к Солнцу находится Меркурий. Но расстояние не решает, где горячее: впереди всё равно Венера."},
+ {planet:"Венера",art:"venus",q:"Какая планета самая горячая в Солнечной системе?",
+  opts:["Меркурий — он ближе всех к Солнцу","Венера — она не ближе всех к Солнцу, но горячее всех"],ok:1,
+  exp:"Самая горячая планета Солнечной системы — Венера, хотя Меркурий ближе к Солнцу. Плотная атмосфера Венеры удерживает тепло, поэтому одного расстояния до Солнца недостаточно."},
+ {planet:"Земля",art:"earth",q:"На какой планете живём мы?",
+  opts:["Земля","Марс"],ok:0,
+  exp:"Мы живём на Земле — единственной известной планете, где есть жизнь. Марс красного цвета, но людей там пока нет."},
+ {planet:"Марс",art:"mars",q:"Какую планету называют Красной планетой?",
+  opts:["Юпитер","Марс"],ok:1,
+  exp:"Марс называют Красной планетой: его поверхность покрыта пылью рыжего цвета, как ржавчина."},
+ {planet:"Юпитер",art:"jup",q:"Какая планета самая большая в Солнечной системе?",
+  opts:["Сатурн","Юпитер"],ok:1,
+  exp:"Самая большая планета — Юпитер: внутри него поместились бы все остальные планеты сразу, и ещё осталось бы место."},
+ {planet:"Сатурн",art:"sat",q:"Плотность Сатурна меньше плотности воды. Если бы нашлась достаточно большая ёмкость с водой, что бы стало с Сатурном?",
+  opts:["Он утонул бы — планеты всегда тяжелее воды","Он мог бы плавать — но это сравнение плотности, а не реальный опыт"],ok:1,
+  exp:"Средняя плотность Сатурна меньше плотности воды, поэтому в большой ёмкости он мог бы плавать. Это образ для сравнения плотности, а не опыт, который проводили на самом деле."},
+ {planet:"Уран",art:"uran",q:"Какая планета вращается «лёжа на боку»?",
+  opts:["Нептун","Уран"],ok:1,
+  exp:"Ось вращения Урана наклонена так сильно, что планета крутится почти лежа на боку, словно перекатившееся яблоко."},
+ {planet:"Нептун",art:"nept",q:"Какая планета самая далёкая от Солнца?",
+  opts:["Уран","Нептун"],ok:1,
+  exp:"Самая далёкая планета от Солнца — Нептун. На нём солнечный свет — лишь слабая искорка, ярче полной Луны на Земле."},
+ {planet:"Венера",art:"venus2",q:"Почему Венера горячее Меркурия, хотя Меркурий ближе к Солнцу?",
+  opts:["Из-за плотной атмосферы, которая удерживает тепло","Потому что Венера ближе к Солнцу, чем Меркурий"],ok:0,
+  exp:"Плотная атмосфера Венеры удерживает тепло благодаря сильному парниковому эффекту. Меркурий ближе к Солнцу, но расстояние само по себе не решает, где горячее."},
+ {planet:"Сатурн",art:"sat2",q:"У какой планеты самая заметная система колец?",
+  opts:["Сатурн","Юпитер"],ok:0,
+  exp:"Самые заметные кольца — у Сатурна: их видно даже в небольшой телескоп. Это миллиарды ледяных и каменных частиц, от пылинок до домов."}
+, {planet:"Меркурий",art:"merc2",q:"Почему на Меркурии солнечные сутки длиннее его года?",
+  opts:["Он очень медленно вращается вокруг своей оси","Он быстрее всех вращается вокруг своей оси"],ok:0,
+  exp:"Меркурий вращается вокруг своей оси медленнее, чем облетает Солнце: его год длится 88 земных суток, а солнечные сутки — около 176. Поэтому сутки на Меркурии действительно длиннее года."},
+ {planet:"Венера",art:"venus3",q:"В какую сторону вращается Венера вокруг своей оси?",
+  opts:["В обратную сторону: там Солнце восходит на западе","В ту же сторону, что и остальные планеты"],ok:0,
+  exp:"Венера вращается «навстречу» большинству планет, поэтому на ней Солнце восходит на западе и садится на востоке."},
+ {planet:"Земля",art:"earth2",q:"Сколько естественных спутников у Земли?",
+  opts:["Один — Луна","Ни одного: Луна — это звезда"],ok:0,
+  exp:"У Земли один естественный спутник — Луна. Она не звезда и не планета, а именно спутник: вращается вокруг Земли."},
+ {planet:"Марс",art:"mars2",q:"Где находится самая высокая гора в Солнечной системе?",
+  opts:["На Марсе — это гора Олимп","На Земле — это Эверест"],ok:0,
+  exp:"Самая высокая гора Солнечной системы — Олимп на Марсе: её высота больше 20 километров, почти в 2,5 раза выше Эвереста."},
+ {planet:"Юпитер",art:"jup2",q:"Что такое Большое красное пятно на Юпитере?",
+  opts:["Гигантский шторм, который наблюдают уже несколько веков","Кратер от падения гигантского метеорита"],ok:0,
+  exp:"Большое красное пятно — исполинский шторм на Юпитере, больше Земли по размеру. Его наблюдают с XVII века, и он до сих пор не утих."},
+ {planet:"Сатурн",art:"sat3",q:"У какого спутника Сатурна есть плотная атмосфера?",
+  opts:["У Титана","У Луны"],ok:0,
+  exp:"Титан — крупнейший спутник Сатурна и единственный спутник в Солнечной системе с плотной атмосферой. Луна — это спутник Земли, а не Сатурна."},
+ {planet:"Уран",art:"uranus2",q:"Почему Уран голубовато-зелёного цвета?",
+  opts:["Из-за метана в его атмосфере","Из-за воды на его поверхности"],ok:0,
+  exp:"Метан в атмосфере Урана поглощает красную часть света и отражает голубовато-зелёную — поэтому планета выглядит такой прохладной по цвету."},
+ {planet:"Нептун",art:"nept2",q:"На какой планете дуют самые быстрые ветры в Солнечной системе?",
+  opts:["На Нептуне — около 2000 километров в час","На Земле — во время ураганов"],ok:0,
+  exp:"Самые быстрые ветры в Солнечной системе бушуют на Нептуне: их скорость достигает примерно 2000 километров в час. Земные ураганы гораздо слабее."},
+ {planet:"Плутон",art:"pluto",q:"Почему Плутон больше не называют планетой?",
+  opts:["С 2006 года он карликовая планета: не расчистил окрестности своей орбиты","Он улетел за пределы Солнечной системы"],ok:0,
+  exp:"В 2006 году Плутон перевели в карликовые планеты: он слишком мал и не доминирует на своей орбите, где много других тел. За пределы Солнечной системы он не улетал."},
+ {planet:"Солнце",art:"sun",q:"Что такое Солнце?",
+  opts:["Звезду — ближайшую к Земле","Планету"],ok:0,
+  exp:"Солнце — звезда, а не планета: оно светит само, как все звёзды, и является центром Солнечной системы, вокруг которого обращаются планеты."}
+];
+const ART={
+ merc:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="am" cx=".35" cy=".3"><stop offset="0" stop-color="#cfc6bd"/><stop offset="1" stop-color="#8d8680"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#am)"/><circle cx="58" cy="34" r="5" fill="#a79f96"/><circle cx="82" cy="52" r="7" fill="#a79f96"/></svg>`,
+ venus:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="av" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#d8842f"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#av)"/><path d="M40 40q15 -8 30 0t30 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/><path d="M42 54q14 -8 28 0t28 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/></svg>`,
+ earth:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ae" cx=".35" cy=".3"><stop offset="0" stop-color="#9ed8ff"/><stop offset="1" stop-color="#2f6fd0"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#ae)"/><path d="M56 32q10 -6 18 0t12 6q-6 8 -14 5t-12 2q-6 -6 -4 -13z" fill="#5fae5f"/><path d="M74 56q10 -2 12 4q-8 6 -14 2z" fill="#5fae5f"/></svg>`,
+ mars:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ar" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#b0431f"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#ar)"/><circle cx="60" cy="38" r="8" fill="#8f3618"/><circle cx="82" cy="54" r="5" fill="#8f3618"/></svg>`,
+ jup:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="aj" cx=".35" cy=".3"><stop offset="0" stop-color="#f5d9b0"/><stop offset="1" stop-color="#b07b46"/></radialGradient></defs><circle cx="70" cy="45" r="34" fill="url(#aj)"/><path d="M38 36q16 -6 32 0t32 0" stroke="#a5673a" stroke-width="5" fill="none" opacity=".7"/><path d="M38 48q16 -6 32 0t32 0" stroke="#a5673a" stroke-width="5" fill="none" opacity=".7"/><ellipse cx="60" cy="58" rx="9" ry="5" fill="#c05a3a"/></svg>`,
+ sat:`<svg class="art" width="150" height="90" viewBox="0 0 150 90"><defs><linearGradient id="as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a8"/><stop offset="1" stop-color="#bd9055"/></linearGradient></defs><circle cx="75" cy="45" r="28" fill="url(#as)"/><ellipse cx="75" cy="45" rx="44" ry="12" fill="none" stroke="#e0c184" stroke-width="4" transform="rotate(-18 75 45)"/><circle cx="75" cy="45" r="28" fill="url(#as)"/><path d="M47 36q14 -6 28 0t28 0" stroke="#a5814c" stroke-width="4" fill="none" opacity=".6" transform="rotate(-3 75 45)"/></svg>`,
+ sat2:`<svg class="art" width="150" height="90" viewBox="0 0 150 90"><defs><linearGradient id="as2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a8"/><stop offset="1" stop-color="#bd9055"/></linearGradient></defs><circle cx="75" cy="45" r="28" fill="url(#as2)"/><ellipse cx="75" cy="45" rx="44" ry="12" fill="none" stroke="#e0c184" stroke-width="4" transform="rotate(-18 75 45)"/><circle cx="75" cy="45" r="28" fill="url(#as2)"/><path d="M47 36q14 -6 28 0t28 0" stroke="#a5814c" stroke-width="4" fill="none" opacity=".6" transform="rotate(-3 75 45)"/></svg>`,
+ uranus:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="au" cx=".35" cy=".3"><stop offset="0" stop-color="#bdf3ef"/><stop offset="1" stop-color="#3ba7a8"/></radialGradient></defs><circle cx="70" cy="45" r="28" fill="url(#au)"/><ellipse cx="70" cy="45" rx="42" ry="10" fill="none" stroke="#9fd8d4" stroke-width="3" transform="rotate(78 70 45)"/></svg>`,
+ nept:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="an" cx=".35" cy=".3"><stop offset="0" stop-color="#9fc0ff"/><stop offset="1" stop-color="#2c4fc4"/></radialGradient></defs><circle cx="70" cy="45" r="29" fill="url(#an)"/><path d="M44 50q13 -6 26 0t26 -2" stroke="#1e3aa0" stroke-width="5" fill="none" opacity=".7"/><ellipse cx="84" cy="32" rx="10" ry="5" fill="#1e3aa0" opacity=".7"/></svg>`,
+ venus2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="av2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#d8842f"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#av2)"/><path d="M40 40q15 -8 30 0t30 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/><path d="M42 54q14 -8 28 0t28 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/><text x="70" y="88" font-size="10" fill="#aab0d6" text-anchor="middle">плотная атмосфера</text></svg>`,
+
+ merc2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="am2" cx=".35" cy=".3"><stop offset="0" stop-color="#cfc6bd"/><stop offset="1" stop-color="#8d8680"/></radialGradient><radialGradient id="asun2" cx=".5" cy=".5"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#f0a636"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#am2)"/><circle cx="58" cy="34" r="5" fill="#a79f96"/><circle cx="82" cy="52" r="7" fill="#a79f96"/><circle cx="127" cy="18" r="9" fill="url(#asun2)"/></svg>`,
+ venus3:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="av3" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#d8842f"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#av3)"/><path d="M28 52a44 44 0 0 1 10-28" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 24l-8 8 12-2z" fill="#ffd166"/></svg>`,
+ earth2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ae2" cx=".35" cy=".3"><stop offset="0" stop-color="#9ed8ff"/><stop offset="1" stop-color="#2f6fd0"/></radialGradient></defs><circle cx="62" cy="45" r="28" fill="url(#ae2)"/><path d="M50 34q10 -6 18 0t10 6q-6 8 -14 5t-10 2q-6 -6 -4 -13z" fill="#5fae5f"/><circle cx="110" cy="28" r="9" fill="#d9d9e2"/><circle cx="107" cy="25" r="2.5" fill="#b9b9c6"/></svg>`,
+ mars2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ar2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#b0431f"/></radialGradient></defs><circle cx="70" cy="50" r="28" fill="url(#ar2)"/><path d="M58 28l14-20 14 20z" fill="#8f3618"/><path d="M62 30l10-14 10 14z" fill="#c25a30"/><circle cx="58" cy="56" r="6" fill="#8f3618"/></svg>`,
+ jup2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="aj2" cx=".35" cy=".3"><stop offset="0" stop-color="#f5d9b0"/><stop offset="1" stop-color="#b07b46"/></radialGradient></defs><circle cx="70" cy="45" r="32" fill="url(#aj2)"/><path d="M40 34q15 -6 30 0t30 0" stroke="#a5673a" stroke-width="4" fill="none" opacity=".7"/><path d="M40 58q15 -6 30 0t30 0" stroke="#a5673a" stroke-width="4" fill="none" opacity=".7"/><ellipse cx="84" cy="46" rx="13" ry="8" fill="#c0392b"/><ellipse cx="84" cy="46" rx="7" ry="4" fill="#e17055"/></svg>`,
+ sat3:`<svg class="art" width="150" height="90" viewBox="0 0 150 90"><defs><linearGradient id="as3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a8"/><stop offset="1" stop-color="#bd9055"/></linearGradient><radialGradient id="ati" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#c96a2f"/></radialGradient></defs><circle cx="60" cy="45" r="24" fill="url(#as3)"/><ellipse cx="60" cy="45" rx="38" ry="10" fill="none" stroke="#e0c184" stroke-width="4" transform="rotate(-18 60 45)"/><circle cx="60" cy="45" r="24" fill="url(#as3)"/><circle cx="124" cy="26" r="10" fill="url(#ati)"/></svg>`,
+ uranus2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="au2" cx=".35" cy=".3"><stop offset="0" stop-color="#bdf3ef"/><stop offset="1" stop-color="#3ba7a8"/></radialGradient></defs><circle cx="70" cy="45" r="28" fill="url(#au2)"/><circle cx="112" cy="24" r="5" fill="#8fd8c8"/><circle cx="122" cy="32" r="4" fill="#8fd8c8"/><text x="117" y="52" font-size="12" fill="#9fd8d4" text-anchor="middle">CH4</text></svg>`,
+ nept2:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="an2" cx=".35" cy=".3"><stop offset="0" stop-color="#9fc0ff"/><stop offset="1" stop-color="#2c4fc4"/></radialGradient></defs><circle cx="70" cy="45" r="29" fill="url(#an2)"/><path d="M28 24h22M56 24h-8" stroke="#cfe0ff" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M24 40h30" stroke="#cfe0ff" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M30 56h20" stroke="#cfe0ff" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>`,
+ pluto:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ap" cx=".35" cy=".3"><stop offset="0" stop-color="#e8dcc8"/><stop offset="1" stop-color="#a08a72"/></radialGradient></defs><circle cx="70" cy="45" r="26" fill="url(#ap)"/><path d="M54 40q12 -8 26 -2" stroke="#8a745c" stroke-width="4" fill="none" opacity=".6"/><circle cx="84" cy="56" r="5" fill="#8a745c"/></svg>`,
+ sun:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="asu" cx=".5" cy=".5"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#f5a623"/></radialGradient></defs><circle cx="70" cy="45" r="26" fill="url(#asu)"/><g stroke="#ffd166" stroke-width="3" stroke-linecap="round"><path d="M70 6v10M70 74v10M31 45h10M99 45h10M42 17l7 7M98 66l-7-7M98 24l-7 7M42 73l7-7"/></g></svg>`,
+};
+let order=[],cur=0,score=0;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function render(){
+  const q=QUESTIONS[order[cur]];
+  $('counter').textContent='Вопрос '+(cur+1)+' из '+QUESTIONS.length;
+  $('bar').style.width=(cur/QUESTIONS.length*100)+'%';
+  $('art').innerHTML=ART[q.art]||'';
+  $('qtext').textContent=q.q;
+  const box=$('opts');box.innerHTML='';box.classList.remove('locked');
+  const pairs=shuffle(q.opts.map((t,i)=>({t,i})));
+  pairs.forEach((p,k)=>{
+    const b=document.createElement('button');b.className='opt';b.dataset.idx=p.i;
+    const l=document.createElement('span');l.className='letter';l.textContent='АБ'[k];
+    const s=document.createElement('span');s.textContent=p.t;
+    b.append(l,s);
+    b.addEventListener('click',()=>answer(b,p.i,q));
+    box.appendChild(b);
+  });
+  $('verdict').className='verdict';$('verdict').innerHTML='';
+  $('next').classList.remove('show');
+}
+function answer(btn,idx,q){
+  const box=$('opts');box.classList.add('locked');
+  const good=idx===q.ok;
+  if(good)score++;
+  const rightBtn=box.querySelector('.opt[data-idx="'+q.ok+'"]');
+  box.querySelectorAll('.opt').forEach(o=>{
+    if(o===btn)o.classList.add(good?'correct':'wrong');
+    else if(o===rightBtn)o.classList.add('correct');
+    else o.classList.add('dim');
+  });
+  const v=$('verdict');
+  v.className='verdict show '+(good?'ok':'no');
+  const b=document.createElement('b');b.textContent=good?'Верно!':'Почти!';
+  const s=document.createElement('span');s.textContent=q.exp;
+  v.append(b,s);
+  $('bar').style.width=((cur+1)/QUESTIONS.length*100)+'%';
+  $('next').classList.add('show');
+  $('next').textContent=cur===QUESTIONS.length-1?'Итоги':'Дальше';
+  $('next').focus();
+}
+function finish(){
+  show('final');
+  $('score').textContent=score;
+  const p=score/QUESTIONS.length;const msg=p===1?'Блестяще! Вы настоящий знаток планет.':p>=0.7?'Отличный результат! Планеты вам почти покорились.':p>=0.4?'Хорошее начало — загляните в материалы урока ещё раз.':'Планеты хитрые, но вы справитесь — пройдите викторину ещё раз!';
+  $('finalmsg').textContent=msg;
+  const C=2*Math.PI*72,off=C*(1-score/QUESTIONS.length);
+  $('ringval').setAttribute('stroke-dashoffset',off);
+}
+$('exit').addEventListener('click',()=>{show('intro');});
+$('start').addEventListener('click',()=>{order=shuffle([...QUESTIONS.keys()]);cur=0;score=0;show('quiz');render();});
+$('next').addEventListener('click',()=>{cur++;if(cur<QUESTIONS.length){render();}else{finish();}});
+$('again').addEventListener('click',()=>{order=shuffle([...QUESTIONS.keys()]);cur=0;score=0;show('quiz');render();});
+
+/* ---------- Планетапад ---------- */
+(function(){
+const RKEY='planetapad_best';
+function best(){try{return parseInt(localStorage.getItem(RKEY),10)||0}catch(e){return 0}}
+function saveBest(v){try{localStorage.setItem(RKEY,String(v))}catch(e){}}
+function refreshRecord(){const b=best();$id('padrecordval').textContent=b>0?b+' очк.':'ещё не установлен';}
+const PAD_COLORS=[['#bfe3ff','#2f6fd0'],['#ffb08a','#b0431f'],['#f5d9b0','#b07b46'],['#cfc6bd','#8d8680'],['#9ed8ff','#1f7a6d'],['#e7c88a','#bd9055']];
+const $id=id=>document.getElementById(id);
+const cv=$id('padcv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height,FLOOR=H-46,BW=84,BH=26;
+let stars=[];for(let i=0;i<60;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,a:Math.random()*.6+.2});
+let fall=[],bx=W/2,bxTarget=null,keys={l:0,r:0},score=0,lives=3,hurt=0,left=45,running=false,last=0,spawnT=0,raf=0;
+function reset(){fall=[];bx=W/2;bxTarget=null;keys={l:0,r:0};score=0;lives=3;hurt=0;left=45;spawnT=0;}
+function renderLives(){
+  const box=$id('padlives');box.textContent='';
+  for(let i=0;i<3;i++){const s=document.createElement('span');s.className='heart'+(i<lives?'':' off');s.textContent='❤';box.appendChild(s);}
+}
+function spawn(){
+  const roll=Math.random();let type='planet';
+  if(roll>0.82)type='comet';else if(roll>0.62)type='rock';
+  const it={type,x:20+Math.random()*(W-40),y:-24,vy:95+Math.random()*55,seed:Math.random()};
+  if(type==='planet'){it.pal=PAD_COLORS[Math.floor(Math.random()*PAD_COLORS.length)];it.ring=Math.random()<0.22;it.r=15+Math.random()*4;}
+  if(type==='comet')it.r=11;
+  if(type==='rock')it.r=13;
+  fall.push(it);
+}
+function drawObj(o){
+  const t=o.type;
+  if(t==='planet'){
+    const g=ctx.createRadialGradient(o.x-o.r*.35,o.y-o.r*.35,o.r*.2,o.x,o.y,o.r);
+    g.addColorStop(0,o.pal[0]);g.addColorStop(1,o.pal[1]);
+    if(o.ring){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(-.35);
+      ctx.strokeStyle='rgba(224,193,132,.9)';ctx.lineWidth=3.5;
+      ctx.beginPath();ctx.ellipse(0,0,o.r+9,(o.r+9)*.32,0,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();ctx.restore();
+    }else{ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();}
+  }else if(t==='comet'){
+    const g=ctx.createLinearGradient(o.x,o.y-38,o.x,o.y+o.r);
+    g.addColorStop(0,'rgba(255,209,102,0)');g.addColorStop(1,'rgba(255,209,102,.75)');
+    ctx.fillStyle=g;ctx.beginPath();
+    ctx.moveTo(o.x-o.r*.55,o.y-38);ctx.lineTo(o.x+o.r*.55,o.y-38);ctx.lineTo(o.x,o.y+o.r);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.arc(o.x-o.r*.25,o.y-o.r*.25,o.r*.45,0,Math.PI*2);ctx.fill();
+  }else{
+    const g=ctx.createRadialGradient(o.x-o.r*.3,o.y-o.r*.3,o.r*.2,o.x,o.y,o.r);
+    g.addColorStop(0,'#9a938c');g.addColorStop(1,'#5f5a55');
+    ctx.fillStyle=g;ctx.beginPath();
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rr=o.r*(0.86+0.18*Math.sin(i*3+o.seed*9));
+      ctx[i?'lineTo':'moveTo'](o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr);}
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.25)';
+    ctx.beginPath();ctx.arc(o.x-o.r*.3,o.y+o.r*.2,o.r*.22,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawBasket(){
+  const x=bx,w=BW,y=FLOOR;
+  const g=ctx.createLinearGradient(x-w/2,y,x-w/2,y+BH);
+  g.addColorStop(0,'#ffd166');g.addColorStop(1,'#c9932e');
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.moveTo(x-w/2-6,y);ctx.lineTo(x+w/2+6,y);
+  ctx.lineTo(x+w/2-4,y+BH);ctx.quadraticCurveTo(x,y+BH+8,x-w/2+4,y+BH);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ffe4a3';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(x-w/2-6,y);ctx.lineTo(x+w/2+6,y);ctx.stroke();
+  ctx.strokeStyle='rgba(58,43,0,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x-w/2-2,y+8);ctx.lineTo(x-w/2+6,y+BH);ctx.moveTo(x+w/2+2,y+8);ctx.lineTo(x+w/2-6,y+BH);ctx.stroke();
+}
+function drawScene(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0b0e2e';ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  for(const o of fall)drawObj(o);
+  drawBasket();
+  if(hurt>0){ctx.strokeStyle='rgba(255,90,106,'+Math.min(0.85,hurt*1.8)+')';ctx.lineWidth=6;ctx.strokeRect(3,3,W-6,H-6);}
+  drawHud();
+}
+function heartPath(x,y,s){
+  ctx.beginPath();ctx.moveTo(x,y+s*0.9);
+  ctx.bezierCurveTo(x-s,y+s*0.1,x-s*0.8,y-s,x,y-s*0.3);
+  ctx.bezierCurveTo(x+s*0.8,y-s,x+s,y+s*0.1,x,y+s*0.9);ctx.closePath();
+}
+function drawHud(){
+  ctx.save();
+  ctx.fillStyle='rgba(11,14,46,.6)';ctx.fillRect(0,0,W,34);
+  ctx.fillStyle='#fff';ctx.font='bold 16px "PT Sans",Arial,sans-serif';ctx.textBaseline='middle';
+  ctx.textAlign='left';ctx.fillText('Счёт: '+score,12,17);
+  for(let i=0;i<3;i++){const x=W/2-22+i*22;heartPath(x,16,7);ctx.fillStyle=i<lives?'#ff5a6a':'rgba(255,255,255,.22)';ctx.fill();}
+  ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(left)+' с',W-12,17);
+  ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(0,34,W,4);
+  ctx.fillStyle=left<=10?'#ff5a6a':'#ffd166';ctx.fillRect(0,34,W*left/45,4);
+  ctx.restore();
+}
+function step(dt){
+  left-=dt;if(hurt>0)hurt-=dt;
+  if(left<=0){left=0;$id('padtime').textContent='⏱ 0';end();return;}
+  $id('padtime').textContent='⏱ '+Math.ceil(left);
+  if(keys.l)bx-=260*dt;if(keys.r)bx+=260*dt;
+  if(bxTarget!=null)bx+=Math.sign(bxTarget-bx)*Math.min(Math.abs(bxTarget-bx),420*dt);
+  bx=Math.max(BW/2+2,Math.min(W-BW/2-2,bx));
+  spawnT-=dt;
+  if(spawnT<=0){spawn();spawnT=Math.max(0.42,1.05-(45-left)/60);}
+  for(let i=fall.length-1;i>=0;i--){
+    const o=fall[i];
+    o.y+=o.vy*dt*(1+(45-left)/90);
+    if(o.y>FLOOR-6&&o.y<FLOOR+BH+16&&Math.abs(o.x-bx)<BW/2+o.r*.5){
+      fall.splice(i,1);
+      if(o.type==='rock'){
+        lives--;renderLives();hurt=0.5;
+        if(lives<=0){end('Игра окончена!');return;}
+      }else{
+        score+=o.type==='comet'?2:1;
+        $id('padscore').textContent='🪐 Счёт: '+score;
+      }
+      continue;
+    }
+    if(o.y-o.r>H+30)fall.splice(i,1);
+  }
+}
+function frame(ts){
+  if(!running)return;
+  if(!last)last=ts;
+  const dt=Math.min((ts-last)/1000,0.05);last=ts;
+  if(running)step(dt);
+  if(running)drawScene();
+  raf=requestAnimationFrame(frame);
+}
+function end(title){
+  running=false;cancelAnimationFrame(raf);
+  const prev=best();
+  if(score>prev)saveBest(score);
+  $id('padsfinal').textContent=score;
+  $id('padbest').textContent=(score>prev&&score>0)?'🏆 Новый рекорд: '+score+'! (прошлый: '+(prev>0?prev:0)+')':'🏆 Рекорд: '+(score>prev?score:prev);
+  $id('padtitle').textContent=title||'Время вышло!';
+  $id('padmsg').textContent=score>=25?'Космический рекорд! Ни одна планета не упала мимо.':score>=15?'Отличный ловец планет!':score>=7?'Хорошо! Ещё немного тренировки.':'Планеты быстрые — попробуйте ещё раз!';
+  $id('padover').classList.add('show');
+}
+function begin(){
+  reset();$id('padover').classList.remove('show');
+  $id('padscore').textContent='🪐 Счёт: 0';$id('padtime').textContent='⏱ 45';renderLives();
+  running=true;last=0;raf=requestAnimationFrame(frame);cv.focus();
+}
+function stop(){running=false;cancelAnimationFrame(raf);}
+function toMenu(){stop();refreshRecord();show('intro');}
+document.addEventListener('keydown',e=>{
+  if(!running)return;
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='ф'||e.key==='A'){keys.l=1;bxTarget=null;e.preventDefault();}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='в'||e.key==='D'){keys.r=1;bxTarget=null;e.preventDefault();}
+});
+document.addEventListener('keyup',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='ф'||e.key==='A')keys.l=0;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='в'||e.key==='D')keys.r=0;
+});
+function pointer(e){
+  if(!running)return;
+  const r=cv.getBoundingClientRect();
+  const cx=(e.touches?e.touches[0].clientX:e.clientX);
+  bxTarget=(cx-r.left)*(W/r.width);
+}
+cv.addEventListener('mousemove',pointer);
+cv.addEventListener('mousedown',e=>{pointer(e);bxTarget=bx;});
+cv.addEventListener('touchstart',pointer,{passive:true});
+cv.addEventListener('touchmove',e=>{pointer(e);e.preventDefault();},{passive:false});
+$id('playpad').addEventListener('click',()=>{show('ppad');begin();});
+$id('padexit').addEventListener('click',toMenu);
+$id('padmenu').addEventListener('click',toMenu);
+$id('padagain').addEventListener('click',begin);
+cv.tabIndex=0;
+refreshRecord();
+window.__padStep=step;window.__padGet=()=>({left,score,lives,fall,bx,running});
+})();
+</script>
+</body>
+</html>
