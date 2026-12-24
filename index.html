@@ -19,7 +19,7 @@ body{font-family:"PT Sans",Arial,sans-serif;background:var(--bg);color:var(--tex
  radial-gradient(1.5px 1.5px at 95% 85%,#fff,transparent 60%),
  radial-gradient(circle at 50% 120%,#2a2f6e,#0d1033 70%)}
 .wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:24px 16px 48px}
-.screen{display:none;animation:pop .45s ease}
+.screen{display:none;position:relative;animation:pop .45s ease}
 .screen.on{display:block}
 @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
@@ -61,9 +61,13 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
 .src{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
 .src a{color:var(--muted)}
 .screen{position:relative}
-.exit{position:absolute;top:8px;right:0;width:44px;height:44px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;transition:.2s}
+.exit{position:absolute;top:8px;right:0;z-index:30;width:44px;height:44px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;transition:.2s}
 .exit:hover{border-color:#c0392b;color:#c0392b;background:rgba(192,57,43,.08)}
 .exit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.howto{margin-top:10px;text-align:left;font-size:14px}
+.howto summary{cursor:pointer;color:var(--accent);font-weight:700;padding:4px 0}
+.howto ul{margin:8px 0 2px 18px;padding:0}
+.howto li{margin:5px 0;color:var(--muted)}
 /* --- Планетапад --- */
 .padcard{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .padhud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:18px}
@@ -86,16 +90,40 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
 .record-line .val{color:var(--accent);font-weight:700}
 .padbest{color:var(--accent);font-weight:700;min-height:20px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* --- Тема «Новый год» --- */
+body.theme-ny{--bg:#0a1c3f;--panel:#123056;--card:#183a63;--accent:#ff5a6a;}
+body.theme-ny .btn{color:#4a0d16}
+body.theme-ny .btn.ghost{color:var(--text)}
+body.theme-ny .btn:hover{box-shadow:0 8px 22px rgba(255,90,106,.35)}
+body.theme-ny .stars{display:none}
+.snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+body.theme-ny .snow{display:block}
+.snow i{position:absolute;top:-20px;will-change:transform;animation:snowfall linear infinite}
+@keyframes snowfall{from{transform:translateY(-10px)}to{transform:translateY(108vh)}}
+@media (prefers-reduced-motion:reduce){.snow i{animation:none;opacity:.35}}
+.thmemenu{display:none;margin:10px auto 6px;max-width:340px;flex-direction:column;gap:8px}
+.thmemenu.show{display:flex}
+.thmemenu .btn.ghost{width:100%;justify-content:center;text-align:center}
+.thmemenu .btn.ghost.sel{border-color:var(--accent);color:var(--accent)}
+.thmtop{margin-bottom:6px}
+
 </style>
 </head>
 <body>
 <div class="stars"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap">
 
 <section id="intro" class="screen on">
-  <h1>Планеты Солнечной системы</h1>
-  <p class="sub">Викторина для учеников 10–13 лет: 20 вопросов, в каждом два варианта и один верный.</p>
-  <svg class="hero" viewBox="0 0 420 200" role="img" aria-label="Солнце, Венера и Сатурн">
+  <p class="center thmtop"><button class="btn ghost" id="themeBtn" aria-expanded="false" aria-controls="themeMenu">Сменить тематику: 🚀 космическая</button></p>
+  <div class="thmemenu" id="themeMenu">
+    <button class="btn ghost thopt sel" data-theme="space">🚀 Космическая</button>
+    <button class="btn ghost thopt" data-theme="ny">🎄 Новогодняя</button>
+  </div>
+  <h1 id="maintitle">Планеты Солнечной системы</h1>
+  <p class="sub" id="mainsub">Викторина для учеников 10–13 лет: 20 вопросов, в каждом два варианта и один верный.</p>
+  <svg class="hero" id="heroSvg" viewBox="0 0 420 200" role="img" aria-label="Солнце, Венера и Сатурн">
     <circle cx="60" cy="100" r="38" fill="#ffb703"/><circle cx="60" cy="100" r="38" fill="url(#g1)"/>
     <defs><radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f0932b"/></radialGradient>
     <radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd7a1"/><stop offset="1" stop-color="#d8842f"/></radialGradient>
@@ -107,7 +135,7 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
   </svg>
   <p class="center"><button class="btn" id="start">Начать викторину</button></p>
   <p class="center" style="margin-top:12px"><button class="btn ghost" id="playpad">Игра «Планетапад»</button></p>
-  <p class="record-line" id="padrecord">🏆 Рекорд «Планетапада»: <span class="val" id="padrecordval">—</span></p>
+  <p class="record-line" id="padrecord">🏆 <span id="padreclabel">Рекорд «Планетапада»</span>: <span class="val" id="padrecordval">—</span></p>
 </section>
 
 <section id="quiz" class="screen">
@@ -134,9 +162,9 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
   <p class="center"><button class="btn" id="again">Пройти ещё раз</button></p>
 </section>
 
-<footer class="src">Факты: <a href="https://science.nasa.gov/venus/venus-facts/">NASA Venus Facts</a> ·
+<footer class="src"><span id="factsline">Факты: <a href="https://science.nasa.gov/venus/venus-facts/">NASA Venus Facts</a> ·
 <a href="https://science.nasa.gov/mission/cassini/faq/">NASA Cassini FAQ</a> ·
-<a href="https://science.nasa.gov/solar-system/planets/">NASA Planets</a> ·
+<a href="https://science.nasa.gov/solar-system/planets/">NASA Planets</a></span><span id="nyline" hidden>Новогодняя викторина: 20 вопросов о праздниках и зимних традициях.</span> ·
 Сайт викторины: <a href="https://victorinacosmos.github.io">victorinacosmos.github.io</a><section id="ppad" class="screen">
   <button class="exit" id="padexit" aria-label="Выйти в главное меню" title="Выйти в главное меню"><span aria-hidden="true">×</span></button>
   <h1>Планетапад</h1>
@@ -158,6 +186,41 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
     </div>
     <p class="padlegend"><span><i style="background:#4ade80"></i>планета +1</span><span><i style="background:#ffd166"></i>комета +2</span><span><i style="background:#8d8680"></i>астероид — минус жизнь</span></p>
     <p class="padhint">Управление: стрелки ← → или A/D, мышью или пальцем по полю. Поймали 3 астероида — игра окончена!</p>
+    <details class="howto" open>
+      <summary>📖 Как играть</summary>
+      <ul>
+        <li><b>Цель:</b> за 45 секунд поймать как можно больше планет.</li>
+        <li><b>Управление:</b> стрелки ← → или A/D, мышью или пальцем по полю.</li>
+        <li><b>Очки:</b> планета +1, комета +2, астероид отнимает жизнь.</li>
+        <li><b>Жизни:</b> всего 3 — поймали 3 астероида, игра окончена.</li>
+        <li><b>Скорость:</b> объекты падают всё быстрее, чем дольше играете.</li>
+        <li>Лучший результат сохраняется как рекорд в главном меню.</li>
+      </ul>
+    </details>
+
+  </div>
+</section>
+
+<section id="elka" class="screen">
+  <button class="exit" id="elkaexit" aria-label="Выйти в главное меню" title="Выйти в главное меню"><span aria-hidden="true">×</span></button>
+  <h1>Ёлочка</h1>
+  <p class="sub">Соберите игрушки в снегу и нарядите ёлку — без спешки и без таймера!</p>
+  <div class="padcard">
+    <div class="padhud"><span class="pill" id="elkahud">🎄 0 из 10</span><span class="pill" id="elkahands">В руках: —</span></div>
+    <div class="padwrap">
+      <canvas id="elkacv" width="340" height="430"></canvas>
+      <div class="padover" id="elkaover">
+        <h3 id="elkatitle">Ёлочка нарядилась!</h3>
+        <p class="big" id="elkafinal">—</p>
+        <p id="elkamsg" style="color:var(--muted)"></p>
+        <p class="padbest" id="elkabest"></p>
+        <div class="padbtns">
+          <button class="btn" id="elkaagain">Играть ещё</button>
+          <button class="btn ghost" id="elkamenu">В главное меню</button>
+        </div>
+      </div>
+    </div>
+    <p class="padhint" id="elkahint">Управление: стрелки ← → ↑ ↓ или WASD, кликом, мышью или пальцем. Подойдите к игрушке — снеговик подберёт её сам, в руках помещается до 3 штук. Отнесите их к ёлке — повиснут сами!</p>
   </div>
 </section>
 
@@ -165,7 +228,7 @@ h1{font-size:34px;text-align:center;margin:18px 0 8px;color:var(--accent)}
 </div>
 
 <script>
-const QUESTIONS=[
+let QUESTIONS=[
  {planet:"Меркурий",art:"merc",q:"Какая планета находится ближе всех к Солнцу?",
   opts:["Венера","Меркурий"],ok:1,
   exp:"Ближе всех к Солнцу находится Меркурий. Но расстояние не решает, где горячее: впереди всё равно Венера."},
@@ -227,7 +290,7 @@ const QUESTIONS=[
   opts:["Звезду — ближайшую к Земле","Планету"],ok:0,
   exp:"Солнце — звезда, а не планета: оно светит само, как все звёзды, и является центром Солнечной системы, вокруг которого обращаются планеты."}
 ];
-const ART={
+let ART={
  merc:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="am" cx=".35" cy=".3"><stop offset="0" stop-color="#cfc6bd"/><stop offset="1" stop-color="#8d8680"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#am)"/><circle cx="58" cy="34" r="5" fill="#a79f96"/><circle cx="82" cy="52" r="7" fill="#a79f96"/></svg>`,
  venus:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="av" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#d8842f"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#av)"/><path d="M40 40q15 -8 30 0t30 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/><path d="M42 54q14 -8 28 0t28 0" stroke="#c47a2e" stroke-width="4" fill="none" opacity=".6"/></svg>`,
  earth:`<svg class="art" width="140" height="90" viewBox="0 0 140 90"><defs><radialGradient id="ae" cx=".35" cy=".3"><stop offset="0" stop-color="#9ed8ff"/><stop offset="1" stop-color="#2f6fd0"/></radialGradient></defs><circle cx="70" cy="45" r="30" fill="url(#ae)"/><path d="M56 32q10 -6 18 0t12 6q-6 8 -14 5t-12 2q-6 -6 -4 -13z" fill="#5fae5f"/><path d="M74 56q10 -2 12 4q-8 6 -14 2z" fill="#5fae5f"/></svg>`,
@@ -296,7 +359,7 @@ function answer(btn,idx,q){
 function finish(){
   show('final');
   $('score').textContent=score;
-  const p=score/QUESTIONS.length;const msg=p===1?'Блестяще! Вы настоящий знаток планет.':p>=0.7?'Отличный результат! Планеты вам почти покорились.':p>=0.4?'Хорошее начало — загляните в материалы урока ещё раз.':'Планеты хитрые, но вы справитесь — пройдите викторину ещё раз!';
+  const p=score/QUESTIONS.length;const msg=THEME.final(p);
   $('finalmsg').textContent=msg;
   const C=2*Math.PI*72,off=C*(1-score/QUESTIONS.length);
   $('ringval').setAttribute('stroke-dashoffset',off);
@@ -311,7 +374,7 @@ $('again').addEventListener('click',()=>{order=shuffle([...QUESTIONS.keys()]);cu
 const RKEY='planetapad_best';
 function best(){try{return parseInt(localStorage.getItem(RKEY),10)||0}catch(e){return 0}}
 function saveBest(v){try{localStorage.setItem(RKEY,String(v))}catch(e){}}
-function refreshRecord(){const b=best();$id('padrecordval').textContent=b>0?b+' очк.':'ещё не установлен';}
+function refreshRecord(){const ny=document.body.classList.contains('theme-ny');const el=$id('padrecordval');if(ny){const t=(window.__elka&&window.__elka.bestText)?window.__elka.bestText():'—';el.textContent=t;}else{const b=best();el.textContent=b>0?b+' очк.':'ещё не установлен';}}
 const PAD_COLORS=[['#bfe3ff','#2f6fd0'],['#ffb08a','#b0431f'],['#f5d9b0','#b07b46'],['#cfc6bd','#8d8680'],['#9ed8ff','#1f7a6d'],['#e7c88a','#bd9055']];
 const $id=id=>document.getElementById(id);
 const cv=$id('padcv'),ctx=cv.getContext('2d');
@@ -469,13 +532,355 @@ cv.addEventListener('mousemove',pointer);
 cv.addEventListener('mousedown',e=>{pointer(e);bxTarget=bx;});
 cv.addEventListener('touchstart',pointer,{passive:true});
 cv.addEventListener('touchmove',e=>{pointer(e);e.preventDefault();},{passive:false});
-$id('playpad').addEventListener('click',()=>{show('ppad');begin();});
+$id('playpad').addEventListener('click',()=>{if(document.body.classList.contains('theme-ny')){show('elka');window.__elka.begin();}else{show('ppad');begin();}});
 $id('padexit').addEventListener('click',toMenu);
 $id('padmenu').addEventListener('click',toMenu);
 $id('padagain').addEventListener('click',begin);
 cv.tabIndex=0;
 refreshRecord();
 window.__padStep=step;window.__padGet=()=>({left,score,lives,fall,bx,running});
+window.__padBest=best;
+})();
+/* ---------- Ёлочка ---------- */
+try{(function(){
+const RKEY='elka_best';
+function best(){try{return parseInt(localStorage.getItem(RKEY),10)||0}catch(e){return 0}}
+function fmt(sec){return sec<60? sec+' с' : Math.floor(sec/60)+' мин '+(sec%60)+' с';}
+function bestText(){const b=best();return b? fmt(b) : 'ещё не установлен';}
+function saveBest(sec){try{const b=best();if(!b||sec<b)localStorage.setItem(RKEY,String(sec))}catch(e){}}
+const $id=window.__padGet?function(i){return document.getElementById(i)}:null; // reuse document
+function $(i){return document.getElementById(i)}
+const cv=$('elkacv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+const SLOTS=[[158,96],[182,96],[142,130],[170,130],[198,130],[132,170],[170,170],[208,170],[148,204],[192,204]];
+const COLORS=[['#c0392b','#e8797a'],['#2f6fd0','#7ab0e8'],['#e3a23f','#ffd9a1'],['#7d4a9e','#b48ec9'],['#2f7d4f','#7fc98f']];
+let ox=[],flakes=[],me={x:170,y:400,tx:null,ty:null},carry=[],hung=0,startT=0,running=false,last=0,raf=0,finalSec=0;
+for(let i=0;i<40;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.6,v:12+Math.random()*26});
+function reset(){
+  ox=[];carry=[];hung=0;me.x=170;me.y=400;me.tx=null;me.ty=null;startT=0;finalSec=0;
+  const cols=6,rows=4,cells=[];
+  for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)cells.push(r*cols+c);
+  for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+  const chosen=cells.slice(0,10);
+  for(const idx of chosen){
+    const c=idx%cols,r=Math.floor(idx/cols);
+    ox.push({x:44+c*50+Math.round(Math.random()*12-6),y:272+r*32+Math.round(Math.random()*8-4),
+      pal:COLORS[Math.floor(Math.random()*COLORS.length)],r:8});
+  }
+  for(const sl of SLOTS){sl.filled=false;sl.pal=null;}
+}
+function updateHud(){
+  $('elkahud').textContent='🎄 '+hung+' из 10';
+  $('elkahands').textContent='В руках: '+(carry.length? carry.length+' из 3':'—');
+}
+function step(dt){
+  const sp=135;
+  if(me.tx!=null){
+    const dx=me.tx-me.x,dy=me.ty-me.y,d=Math.hypot(dx,dy);
+    if(d<2){me.tx=null;me.ty=null;}
+    else{me.x+=dx/d*sp*dt;me.y+=dy/d*sp*dt;}
+  }
+  me.x=Math.max(16,Math.min(W-16,me.x));
+  me.y=Math.max(250,Math.min(H-14,me.y));
+  for(let i=ox.length-1;i>=0;i--){
+    const o=ox[i];
+    if(Math.hypot(o.x-me.x,o.y-me.y)<26&&carry.length<3){carry.push(o);ox.splice(i,1);updateHud();}
+  }
+  if(carry.length&&Math.hypot(170-me.x,238-me.y)<64){
+    for(const o of carry){SLOTS[hung].filled=true;SLOTS[hung].pal=o.pal;hung++;}
+    carry=[];updateHud();
+    if(hung>=10){finish();return;}
+  }
+  for(const f of flakes){f.y+=f.v*dt;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}}
+}
+function ball(x,y,pal,r){
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.2,x,y,r);
+  g.addColorStop(0,pal[1]);g.addColorStop(1,pal[0]);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.fillRect(x-1.5,y-r-4,3,4);
+}
+function drawTree(){
+  ctx.fillStyle='#5a3a1e';ctx.fillRect(161,210,18,30);
+  ctx.fillStyle='#2f7d4f';
+  ctx.beginPath();ctx.moveTo(170,48);ctx.lineTo(202,108);ctx.lineTo(138,108);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(170,86);ctx.lineTo(212,152);ctx.lineTo(128,152);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(170,128);ctx.lineTo(222,212);ctx.lineTo(118,212);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(246,249,255,.85)';
+  ctx.beginPath();ctx.moveTo(170,48);ctx.lineTo(180,66);ctx.quadraticCurveTo(170,72,160,66);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd166';
+  ctx.beginPath();
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,rr=i%2?4.5:9;ctx.lineTo(170+Math.cos(a)*rr,38+Math.sin(a)*rr);}
+  ctx.closePath();ctx.fill();
+  for(let i=0;i<10;i++){
+    const sl=SLOTS[i];
+    if(sl.filled){
+      ctx.strokeStyle='rgba(58,43,0,.4)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(sl[0],sl[1]-11);ctx.lineTo(sl[0],sl[1]-7);ctx.stroke();
+      ball(sl[0],sl[1]-2,sl.pal,8);
+    }else{
+      ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(sl[0],sl[1]-8);ctx.lineTo(sl[0],sl[1]-3);ctx.stroke();
+    }
+  }
+}
+function drawSnowman(){
+  const x=me.x,y=me.y;
+  ctx.fillStyle='rgba(58,90,140,.18)';ctx.beginPath();ctx.ellipse(x,y+12,16,5,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createRadialGradient(x-4,y-14,2,x,y-6,26);
+  g.addColorStop(0,'#ffffff');g.addColorStop(1,'#dfe9f5');
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(x,y-4,13,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(x,y-24,8.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#3a3a5e';
+  ctx.beginPath();ctx.arc(x-3,y-26,1.4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(x+3,y-26,1.4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8973f';ctx.beginPath();ctx.moveTo(x,y-24);ctx.lineTo(x+7,y-22.5);ctx.lineTo(x,y-21.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#b0431f';
+  ctx.fillRect(x-7,y-37,14,7);
+  ctx.fillRect(x-9,y-31,18,4);
+  ctx.strokeStyle='#5a3a1e';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-12,y-8);ctx.lineTo(x-22,y-14);ctx.moveTo(x+12,y-8);ctx.lineTo(x+22,y-14);ctx.stroke();
+  ctx.fillStyle='#3a3a5e';
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x,y-10+i*5,1.2,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<carry.length;i++)ball(x-24,y-2-i*11,carry[i].pal,6);
+}
+function drawScene(){
+  ctx.clearRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#0d1b3a');sky.addColorStop(.6,'#1d3a6b');sky.addColorStop(1,'#2c4f80');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(const f of flakes){ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  const gr=ctx.createLinearGradient(0,240,0,H);
+  gr.addColorStop(0,'#f4f9ff');gr.addColorStop(1,'#d8e6f5');
+  ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(0,252);ctx.quadraticCurveTo(170,238,W,252);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  for(const o of ox){
+    ctx.fillStyle='rgba(58,90,140,.2)';ctx.beginPath();ctx.ellipse(o.x,o.y+9,9,3,0,0,Math.PI*2);ctx.fill();
+    ball(o.x,o.y,o.pal,o.r);
+  }
+  drawTree();
+  drawSnowman();
+}
+function frame(ts){
+  if(!running)return;
+  if(!last)last=ts;
+  const dt=Math.min((ts-last)/1000,0.05);last=ts;
+  if(running)step(dt);
+  if(running)drawScene();
+  raf=requestAnimationFrame(frame);
+}
+function finish(){
+  running=false;cancelAnimationFrame(raf);
+  finalSec=Math.max(1,Math.round((performance.now()-startT)/1000));
+  const prev=best();const isNew=!prev||finalSec<prev;
+  saveBest(finalSec);
+  $('elkafinal').textContent='Ваше время: '+fmt(finalSec);
+  $('elkabest').textContent=isNew?'🏆 Новый рекорд: '+fmt(finalSec)+'!':'🏆 Рекорд: '+fmt(finalSec);
+  $('elkatitle').textContent='Ёлочка нарядилась!';
+  $('elkamsg').textContent='Все 10 игрушек на ветках — праздник готов! 🎉';
+  $('elkaover').classList.add('show');
+}
+function begin(){
+  reset();$('elkaover').classList.remove('show');
+  updateHud();
+  running=true;last=0;startT=performance.now();
+  raf=requestAnimationFrame(frame);
+}
+function stop(){running=false;cancelAnimationFrame(raf);}
+function toMenu(){stop();show('intro');try{refreshRecord()}catch(e){}}
+document.addEventListener('keydown',e=>{
+  if(!running)return;
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'||k==='ц')me.ty=Math.max(250,me.y-40),me.tx=null,e.preventDefault();
+  else if(k==='arrowdown'||k==='s'||k==='ы')me.ty=Math.min(H-14,me.y+40),me.tx=null,e.preventDefault();
+  else if(k==='arrowleft'||k==='a'||k==='ф')me.tx=Math.max(16,me.x-40),me.ty=null,e.preventDefault();
+  else if(k==='arrowright'||k==='d'||k==='в')me.tx=Math.min(W-16,me.x+40),me.ty=null,e.preventDefault();
+});
+function pointer(e){
+  if(!running)return;
+  const r=cv.getBoundingClientRect();
+  me.tx=Math.max(16,Math.min(W-16,((e.touches?e.touches[0].clientX:e.clientX)-r.left)*(W/r.width)));
+  me.ty=Math.max(250,Math.min(H-14,((e.touches?e.touches[0].clientY:e.clientY)-r.top)*(H/r.height)));
+}
+cv.addEventListener('mousedown',pointer);
+cv.addEventListener('mousemove',e=>{if(e.buttons)pointer(e);});
+cv.addEventListener('touchstart',pointer,{passive:true});
+cv.addEventListener('touchmove',e=>{pointer(e);e.preventDefault();},{passive:false});
+$('elkaexit').addEventListener('click',toMenu);
+$('elkamenu').addEventListener('click',toMenu);
+$('elkaagain').addEventListener('click',begin);
+cv.tabIndex=0;
+window.__elka={begin:begin,stop:stop,bestText:bestText,refresh:function(){}};
+})();}catch(err){
+  const h=document.getElementById('elkahint');
+  if(h)h.textContent='Не удалось запустить игру Ёлочка: '+err.message+' — напишите об этом Алисе.';
+  if(window.console)console.error('Elka init:',err);
+}
+</script>
+<script>
+/* ===== Переключение тематики ===== */
+const QUESTIONS_SPACE = QUESTIONS.slice();
+const ART_SPACE = Object.assign({}, ART);
+const SPACE_HERO = document.getElementById('heroSvg').innerHTML;
+
+const QUESTIONS_NY = [
+ {planet:"История",art:"crown",q:"При каком правителе Новый год в России стали встречать 1 января?",
+  opts:["При Иване Грозном","При Петре I"],ok:1,
+  exp:"Указом Петра I с 1700 года Новый год в России стали отмечать 1 января — как в европейских странах."},
+ {planet:"История",art:"cal",q:"С какого месяца начинался год в России до Петра I?",
+  opts:["С сентября","С марта"],ok:0,
+  exp:"До петровской реформы год начинался 1 сентября — так повелела церковь и указ великих князей."},
+ {planet:"Персонажи",art:"sneyg",q:"Кто такая Снегурочка?",
+  opts:["Внучка Деда Мороза","Дочка Санта-Клауса"],ok:0,
+  exp:"Снегурочка — внучка и постоянная спутница русского Деда Мороза; её литературный образ создал А. Н. Островский в пьесе «Снегурочка»."},
+ {planet:"Персонажи",art:"house",q:"Какой город называют родиной русского Деда Мороза?",
+  opts:["Великий Новгород","Великий Устюг"],ok:1,
+  exp:"Официальная родина Деда Мороза — Великий Устюг: там открыта его вотчина."},
+ {planet:"Персонажи",art:"flag",q:"Как зовут Деда Мороза в Италии?",
+  opts:["Баббо Натале","Бефана"],ok:0,
+  exp:"Итальянский Дед Мороз — Баббо Натале. А Бефана — добрая старушка с подарками: она приходит в Крещение, 6 января."},
+ {planet:"Персонажи",art:"santa",q:"Как зовут новогоднего дедушку в США?",
+  opts:["Джек Фрост","Санта-Клаус"],ok:1,
+  exp:"В США новогоднего дедушку зовут Санта-Клаус — его образ вырос из легенд о святом Николае."},
+ {planet:"Сказки",art:"nutcr",q:"Кто написал сказку «Щелкунчик и Мышиный король»?",
+  opts:["Вильгельм Гауф","Эрнест Гофман"],ok:1,
+  exp:"Сказку написал Эрнест Теодор Амадей Гофман в 1816 году. По её мотивам Чайковский сочинил балет «Щелкунчик»."},
+ {planet:"Традиции",art:"tree",q:"Из какой страны пришла традиция наряжать ёлку?",
+  opts:["Из Германии","Из Франции"],ok:0,
+  exp:"Традиция родилась в Германии: оттуда рождественская ёлка разошлась по Европе, а в Россию попала при Петре I."},
+ {planet:"Традиции",art:"apple",q:"Чем украшали ёлку до появления стеклянных шаров?",
+  opts:["Яблоками, орехами и сладостями","Бумажными ленточками"],ok:0,
+  exp:"Первые ёлочные украшения были съедобными: яблоки, орехи, пряники и свечи. Стеклянные шары появились значительно позже."},
+ {planet:"Природа",art:"snowflake",q:"Сколько лучей у настоящей снежинки?",
+  opts:["Восемь","Шесть"],ok:1,
+  exp:"У снежинки всегда шесть лучей — так устроены кристаллы льда, по-другому они не вырастают."},
+ {planet:"Символы",art:"clock",q:"Сколько ударов делают куранты в новогоднюю полночь?",
+  opts:["Двенадцать","Десять"],ok:0,
+  exp:"Куранты бьют двенадцать раз — по числу часов на циферблате."},
+ {planet:"География",art:"globe",q:"Какая страна встречает Новый год первой?",
+  opts:["Австралия","Кирибати"],ok:1,
+  exp:"Первыми Новый год встречают острова Кирибати в Тихом океане — раньше всех на планете."},
+ {planet:"Традиции",art:"grape",q:"В какой стране под бой часов съедают 12 виноградин?",
+  opts:["В Испании","В Греции"],ok:0,
+  exp:"Это испанская традиция: по виноградине на каждый удар часов — и по одному желанию на каждый месяц года."},
+ {planet:"Традиции",art:"bell",q:"В какой стране Новый год встречают 108 ударами колокола?",
+  opts:["В Японии","В Китае"],ok:0,
+  exp:"В Японии колокол бьёт 108 раз — по числу человеческих страстей, от которых очищаются перед Новым годом."},
+ {planet:"Сказки",art:"note",q:"Какая песня звучит в новогоднюю полночь по всему миру?",
+  opts:["Auld Lang Syne","Jingle Bells"],ok:1,
+  exp:"После полуночи поют «Auld Lang Syne» на стихи Роберта Бёрнса — шотландскую песню о дружбе и прощании со старым годом."},
+ {planet:"Кухня",art:"bowl",q:"Кто придумал салат оливье?",
+  opts:["Люсьен Оливье","Ансельм Брийя-Саварен"],ok:0,
+  exp:"Салат придумал французский повар Люсьен Оливье в 1860-х годах — для своего московского ресторана «Эрмитаж»."},
+ {planet:"История",art:"cal1918",q:"Почему существует Старый Новый год?",
+  opts:["Из-за перехода на новый календарь в 1918 году","Так отмечают языческий Новый год"],ok:0,
+  exp:"После перехода России на григорианский календарь в 1918 году даты сместились на 13 дней — «старый» Новый год наступает в ночь с 13 на 14 января."},
+ {planet:"Изобретения",art:"garland",q:"Кто придумал первую электрическую ёлочную гирлянду?",
+  opts:["Томас Эдисон","Эдвард Джонсон"],ok:1,
+  exp:"Первую гирлянду собрал в 1882 году Эдвард Джонсон, помощник Эдисона: 80 маленьких красных, белых и синих лампочек."},
+ {planet:"Персонажи",art:"troika",q:"На чём ездит русский Дед Мороз?",
+  opts:["На оленях","На тройке лошадей с бубенцами"],ok:1,
+  exp:"Русский Дед Мороз ездит на тройке лошадей с бубенцами. Оленья упряжка — транспорт его американского коллеги."},
+ {planet:"Природа",art:"flower",q:"Какой цветок называют «рождественской звездой»?",
+  opts:["Пуансеттия","Герань"],ok:1,
+  exp:"«Рождественская звезда» — пуансеттия: её ярко-красные прицветники распускаются как раз к праздникам."}
+];
+
+function emojiArt(sym){
+  return '<svg class="art" width="140" height="90" viewBox="0 0 140 90"><text x="70" y="66" font-size="64" text-anchor="middle">'+sym+'</text></svg>';
+}
+const ART_NY = {};
+[
+ ['crown','👑'],['cal','🗓️'],['sneyg','👧❄️'],['house','🏡❄️'],['flag','🇮🇹'],
+ ['santa','🎅'],['nutcr','🥜'],['tree','🎄'],['apple','🍎'],['snowflake','❄️'],
+ ['clock','🕛'],['globe','🌏'],['grape','🍇'],['bell','🔔'],['note','🎵'],
+ ['bowl','🥗'],['cal1918','📅'],['garland','💡'],['troika','🐎'],['flower','🌺']
+].forEach(function(p){ ART_NY[p[0]] = emojiArt(p[1]); });
+
+const NY_HERO = '<svg viewBox="0 0 420 200" role="img" aria-label="Ёлка, снеговик и подарки">'
++'<rect x="0" y="0" width="420" height="200" fill="none"/>'
++'<circle cx="40" cy="30" r="3" fill="#ffffff" opacity=".8"/><circle cx="390" cy="40" r="2.5" fill="#fff" opacity=".7"/>'
++'<circle cx="90" cy="60" r="2" fill="#fff" opacity=".6"/><circle cx="330" cy="20" r="2" fill="#fff" opacity=".6"/>'
++'<polygon points="70,160 130,160 100,90 130,160" fill="none"/>'
++'<polygon points="100,52 106,68 124,68 110,79 115,96 100,86 85,96 90,79 76,68 94,68" fill="#ffd75e"/>'
++'<polygon points="100,70 70,120 130,120" fill="#1f7a4d"/>'
++'<polygon points="100,95 64,155 136,155" fill="#2b9b64"/>'
++'<rect x="94" y="155" width="12" height="18" fill="#7a4a21"/>'
++'<circle cx="78" cy="112" r="4" fill="#ff5a6a"/><circle cx="122" cy="112" r="4" fill="#ffd75e"/>'
++'<circle cx="85" cy="138" r="4" fill="#ffd75e"/><circle cx="115" cy="138" r="4" fill="#ff5a6a"/>'
++'<rect x="60" y="168" width="52" height="22" rx="3" fill="#ff5a6a"/>'
++'<rect x="60" y="176" width="52" height="6" fill="#ffd75e"/>'
++'<circle cx="255" cy="140" r="26" fill="#f4f8ff"/><rect x="233" y="162" width="44" height="30" rx="6" fill="#ff5a6a"/>'
++'<circle cx="247" cy="135" r="2.5" fill="#123056"/><circle cx="263" cy="135" r="2.5" fill="#123056"/>'
++'<circle cx="255" cy="118" r="4" fill="#ff9c4a"/>'
++'<rect x="240" y="146" width="30" height="4" rx="2" fill="#123056" opacity=".25"/>'
++'<rect x="316" y="162" width="40" height="26" rx="3" fill="#2b9b64"/>'
++'<rect x="316" y="172" width="40" height="6" fill="#ffd75e"/>'
++'<rect x="330" y="150" width="40" height="26" rx="3" fill="#ffd75e" opacity=".9"/>'
++'<rect x="330" y="160" width="40" height="5" fill="#ff5a6a"/>'
++'<rect x="0" y="186" width="420" height="14" fill="#eef4ff"/>'
++'</svg>';
+
+const THEMES = {
+  space:{title:"Планеты Солнечной системы",
+         sub:"Викторина для учеников 10–13 лет: 20 вопросов, в каждом два варианта и один верный.",
+         btn:"Сменить тематику: 🚀 космическая", play:"Игра «Планетапад»"},
+  ny:{title:"Новогодняя викторина",
+      sub:"20 вопросов про Новый год: в каждом два варианта и один верный.",
+      btn:"Сменить тематику: 🎄 новогодняя", play:"Игра «Ёлочка»"}
+};
+let curTheme = 'space';
+
+function applyTheme(t){
+  curTheme = t;
+  document.body.classList.toggle('theme-ny', t === 'ny');
+  document.getElementById('maintitle').textContent = THEMES[t].title;
+  document.getElementById('mainsub').textContent = THEMES[t].sub;
+  document.getElementById('themeBtn').textContent = THEMES[t].btn;
+  document.getElementById('playpad').textContent = THEMES[t].play;
+  document.getElementById('padreclabel').textContent = (t === 'ny') ? 'Рекорд «Ёлочки» — лучшее время' : 'Рекорд «Планетапада»';
+  document.getElementById('heroSvg').innerHTML = (t === 'ny') ? NY_HERO : SPACE_HERO;
+  QUESTIONS.length = 0;
+  (t === 'ny' ? QUESTIONS_NY : QUESTIONS_SPACE).forEach(q => QUESTIONS.push(q));
+  for (const k in ART) delete ART[k];
+  Object.assign(ART, t === 'ny' ? ART_NY : ART_SPACE);
+  order = shuffle(Array.from({length: QUESTIONS.length}, (_, i) => i));
+  cur = 0; score = 0;
+  try { refreshRecord(); } catch(e) {}
+}
+
+(function initThemes(){
+  try{
+    const btn = document.getElementById('themeBtn');
+    const menu = document.getElementById('themeMenu');
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      const open = !menu.classList.contains('show');
+      menu.classList.toggle('show', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.querySelectorAll('.thopt').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        applyTheme(b.dataset.theme);
+        menu.classList.remove('show');
+        btn.setAttribute('aria-expanded','false');
+        document.querySelectorAll('.thopt').forEach(function(o){
+          o.classList.toggle('sel', o === b);
+        });
+      });
+    });
+    document.addEventListener('click', function(e){
+      if (e.target !== btn && !e.target.closest('.thmemenu')) {
+        menu.classList.remove('show');
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+  }catch(err){
+    if(window.console)console.error('Theme init:',err);
+  }
 })();
 </script>
 </body>
